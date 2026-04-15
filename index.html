@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luminary Quiz — Science & Art</title>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%23000a0f'/%3E%3Ctext x='32' y='48' font-size='48' font-weight='bold' text-anchor='middle' fill='%23ffd700'%3E?%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style/style.css">
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,500&family=DM+Mono:wght@300;400&family=Syne:wght@400;700;800&display=swap"
+    rel="stylesheet" />
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div id="app">
+    <!--TOP BAR-->
+    <div class="topbar">
+      <div class="logo">
+        <div class="logo-icon">
+          <i class="fa-solid fa-bolt-lightning"></i>
+        </div>
+        <div>
+          <span class="logo-text">ZekTech</span>
+          <span class="logo-sub">Quiz Academy</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="live-chip" id="liveChip">
+          <i class="fa-solid fa-star"></i>
+          <span id="liveScore">0</span>&nbsp;correct
+        </div>
+        <button class="theme-btn" id="themeBtn">
+          <i class="fa-solid fa-moon" id="themeIc"></i>
+        </button>
+      </div>
+    </div>
+
+    <!--SCREEN 1 — SETUP / HOME -->
+    <div class="screen active" id="homeScreen">
+      <div class="hero">
+        <p class="eyebrow">Knowledge for curious students</p>
+        <h1 class="hero-title">
+          Master <em>Science</em> &amp; Art<br />Your Way
+        </h1>
+        <p class="hero-sub">
+          Choose your subject, pick a difficulty, decide how many questions —
+          then beat the clock.
+        </p>
+      </div>
+
+      <div class="setup-card">
+        <!-- SUBJECT -->
+        <div class="sec">
+          <p class="sec-label">
+            <i class="fa-solid fa-book-open"></i> Select Subject
+          </p>
+          <div class="subj-grid">
+            <div class="subj-card sci sel" id="cardSci" onclick="pickSubject('sci')">
+              <div class="subj-check"><i class="fa-solid fa-check"></i></div>
+              <div class="subj-icon">
+                <i class="fa-solid fa-flask-vial"></i>
+              </div>
+              <div class="subj-name">Science</div>
+              <div class="subj-topics">
+                Physics · Chemistry · Biology<br />Astronomy · Earth Science
+              </div>
+            </div>
+
+            <div class="subj-card art" id="cardArt" onclick="pickSubject('art')">
+              <div class="subj-check"><i class="fa-solid fa-check"></i></div>
+              <div class="subj-icon"><i class="fa-solid fa-palette"></i></div>
+              <div class="subj-name">Art</div>
+              <div class="subj-topics">
+                Art History · Painting · Sculpture<br />Architecture · Art
+                Movements
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIFFICULTY -->
+        <div class="sec">
+          <p class="sec-label">
+            <i class="fa-solid fa-gauge-high"></i> Difficulty Level
+          </p>
+          <div class="diff-grid">
+            <button class="diff-btn easy sel" id="dEasy" onclick="pickDiff('easy')">
+              <i class="fa-solid fa-seedling di"></i>
+              <div class="dn">Easy</div>
+              <div class="dd">Fundamentals · 20s</div>
+            </button>
+
+            <button class="diff-btn medium" id="dMedium" onclick="pickDiff('medium')">
+              <i class="fa-solid fa-fire-flame-simple di"></i>
+              <div class="dn">Medium</div>
+              <div class="dd">Intermediate · 15s</div>
+            </button>
+
+            <button class="diff-btn hard" id="dHard" onclick="pickDiff('hard')">
+              <i class="fa-solid fa-skull di"></i>
+              <div class="dn">Hard</div>
+              <div class="dd">Expert Level · 10s</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- QUESTION COUNT -->
+        <div class="sec">
+          <p class="sec-label">
+            <i class="fa-solid fa-list-ol"></i> Number of Questions
+          </p>
+          <div class="count-row">
+            <div class="count-display">
+              <span class="count-num" id="countNum">10</span>
+              <span class="count-unit">Questions</span>
+            </div>
+            <div class="time-est">
+              <i class="fa-regular fa-clock"></i>
+              <span id="timeEst">~2.5 min</span>
+            </div>
+          </div>
+          <input type="range" id="qSlider" min="5" max="20" step="1" value="10" oninput="updateCount(this.value)" />
+          <div class="tick-row">
+            <span>5</span><span>8</span><span>10</span><span>13</span><span>15</span><span>18</span><span>20</span>
+          </div>
+        </div>
+      </div>
+      <!-- /setup-card -->
+
+      <button class="start-btn" onclick="startQuiz()">
+        <i class="fa-solid fa-rocket"></i> Launch Quiz
+      </button>
+    </div>
+    <!-- /homeScreen -->
+
+
+    <!-- SCREEN 2 — QUIZ -->
+    <div class="screen" id="quizScreen">
+      <!-- Progress bar row -->
+      <div class="prog-wrap">
+        <div class="prog-bar">
+          <div class="prog-fill" id="progFill" style="width: 0%"></div>
+        </div>
+        <span class="prog-txt" id="progTxt">0 / 10</span>
+      </div>
+
+      <!-- Meta row -->
+      <div class="q-meta">
+        <div class="meta-l">
+          <span class="subj-pill sci" id="subjPill">
+            <i class="fa-solid fa-flask-vial"></i> Science
+          </span>
+          <span class="diff-pill easy" id="diffPill">
+            <i class="fa-solid fa-seedling"></i> Easy
+          </span>
+        </div>
+        <div class="timer-grp">
+          <div class="timer-ring">
+            <svg viewBox="0 0 40 40" width="40" height="40">
+              <circle class="tr-bg" cx="20" cy="20" r="15" />
+              <circle class="tr-fill" cx="20" cy="20" r="15" id="timerCirc" />
+            </svg>
+          </div>
+          <span class="timer-num" id="timerNum">20</span>
+        </div>
+      </div>
+
+      <!-- Question card -->
+      <div class="q-card" id="qCard">
+        <div class="q-label" id="qLabel">
+          <i class="fa-regular fa-circle-question"></i> Question 1
+        </div>
+        <p class="q-text" id="qText">Loading...</p>
+      </div>
+
+      <!-- Options -->
+      <div class="opts" id="optsList"></div>
+
+      <!-- Explanation -->
+      <div class="explain-box" id="explainBox">
+        <i class="fa-solid fa-lightbulb explain-icon"></i>
+        <strong>Explanation:</strong> <span id="explainText"></span>
+      </div>
+
+      <!-- Next button -->
+      <button class="next-btn sci-bg" id="nextBtn" onclick="nextQ()">
+        Continue <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+    <!-- /quizScreen -->
+
+
+    <!-- SCREEN 3 — RESULTS -->
+    <div class="screen" id="resultScreen">
+      <div class="result-wrap">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 176 176" width="176" height="176">
+            <circle class="r-bg" cx="88" cy="88" r="77.5" />
+            <circle class="r-fill" cx="88" cy="88" r="77.5" id="rFill" />
+          </svg>
+          <div class="ring-inner">
+            <span class="r-big" id="rScore">0</span>
+            <span class="r-of" id="rOf">/ 10</span>
+            <span class="r-pct" id="rPct">0%</span>
+          </div>
+        </div>
+
+        <h2 class="res-title" id="resTitle">Well done!</h2>
+        <p class="res-msg" id="resMsg">Keep exploring.</p>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-ic">
+              <i class="fa-solid fa-circle-check" style="color: var(--correct)"></i>
+            </div>
+            <div class="stat-val" id="sCorrect" style="color: var(--correct)">
+              0
+            </div>
+            <div class="stat-lbl">Correct</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-ic">
+              <i class="fa-solid fa-circle-xmark" style="color: var(--wrong)"></i>
+            </div>
+            <div class="stat-val" id="sWrong" style="color: var(--wrong)">
+              0
+            </div>
+            <div class="stat-lbl">Wrong</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-ic">
+              <i class="fa-solid fa-hourglass-end" style="color: var(--medium)"></i>
+            </div>
+            <div class="stat-val" id="sSkipped" style="color: var(--medium)">
+              0
+            </div>
+            <div class="stat-lbl">Timed Out</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-ic">
+              <i class="fa-solid fa-trophy" style="color: var(--medium)"></i>
+            </div>
+            <div class="stat-val" id="sPct">0%</div>
+            <div class="stat-lbl">Score</div>
+          </div>
+        </div>
+
+        <div class="res-btns">
+          <button class="btn-ghost" onclick="goHome()">
+            <i class="fa-solid fa-house"></i> Home
+          </button>
+          <button class="btn-solid" onclick="retryQuiz()">
+            <i class="fa-solid fa-rotate-right"></i> Retry Quiz
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- /resultScreen -->
+  </div>
+  <!-- /app -->
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <i id="toastIc"></i><span id="toastTxt"></span>
+  </div>
+
+  <script src="script/script.js"></script>
+</body>
+
+</html>
